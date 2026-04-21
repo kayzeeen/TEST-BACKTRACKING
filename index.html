@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Backtracking Masterclass 🚀</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8e44ad;
+            --accent: #00d2ff;
+            --success: #00f2fe;
+            --error: #ff4757;
+            --bg-dark: #0f0c29;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-attachment: fixed;
+            color: #fff;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container { 
+            max-width: 900px; 
+            width: 100%;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 50px; 
+            border-radius: 30px; 
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        h1 { 
+            font-weight: 800;
+            font-size: 3em;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, #00d2ff, #92fe9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #a29bfe;
+            font-size: 1.1em;
+            margin-bottom: 50px;
+            opacity: 0.8;
+        }
+
+        .question-card { 
+            margin-bottom: 40px; 
+            padding: 30px; 
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px; 
+            border: 1px solid var(--glass-border);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .question-card:hover {
+            transform: scale(1.01);
+            background: rgba(255, 255, 255, 0.07);
+            border-color: var(--accent);
+        }
+
+        .question-header {
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+
+        .q-number {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+            width: 35px;
+            height: 35px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            margin-right: 15px;
+            box-shadow: 0 5px 15px rgba(0, 210, 255, 0.3);
+            font-weight: 800;
+        }
+
+        .question-text { 
+            line-height: 1.7;
+            font-size: 1.15em;
+            color: #e0e0e0;
+            margin-bottom: 25px;
+            white-space: pre-wrap;
+        }
+
+        .options-grid { 
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option-item input { display: none; }
+
+        .option-item label {
+            display: block;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 500;
+            color: #ccc;
+        }
+
+        .option-item label:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .option-item input:checked + label {
+            background: linear-gradient(45deg, rgba(142, 68, 173, 0.6), rgba(0, 210, 255, 0.6));
+            color: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
+        }
+
+        button.check-btn { 
+            background: transparent;
+            color: #fff;
+            border: 2px solid var(--accent);
+            padding: 14px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-size: 1em; 
+            font-weight: 700;
+            transition: all 0.3s;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button.check-btn:hover { 
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.4);
+        }
+
+        .feedback { 
+            margin-top: 20px; 
+            padding: 15px; 
+            border-radius: 12px; 
+            text-align: center;
+            font-weight: 600;
+            display: none;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .correct { display: block; background: rgba(0, 184, 148, 0.2); color: #55efc4; border: 1px solid #00b894; }
+        .wrong { display: block; background: rgba(255, 118, 117, 0.2); color: #ff7675; border: 1px solid #ff7675; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🚀 TEST BACKTRACKING</h1>
+    <p class="subtitle">Pregătiți? Start. Backtrack!</p>
+    
+    <div id="quiz"></div>
+</div>
+
+<script>
+const questions = [
+    { 
+        q: "Utilizând metoda backtracking, se generează numerele naturale formate din exact 3 cifre și care au suma cifrelor egală cu 4, în această ordine: 103, 112, 121, 130, 202, 211, 220, 301, 310, 400. Dacă utilizăm același algoritm pentru a genera toate numerele de 4 cifre care au suma cifrelor egală cu 7, precizați care este numărul generat imediat după 1222.", 
+        a: ["1231", "1223", "1213", "1321"], 
+        c: 0 
+    },
+    { 
+        q: "Utilizând metoda backtracking se generează toate permutările mulțimii {1,2,3,4}. Dacă primele trei permutări generate sunt, în acestă ordine: 1234, 1243, 1324 precizați care este permutarea generată imediat după 3412.", 
+        a: ["3413", "4123", "3421", "3214"], 
+        c: 2 
+    },
+    { 
+        q: "Utilizând metoda backtracking se generează numerele formate din câte 3 cifre distincte din mulțimea {1,3,5,7}. Dacă primele trei numere generate sunt, în acestă ordine: 135, 137, 153 care este cel de-al patrulea număr generat.", 
+        a: ["157", "173", "315", "357"], 
+        c: 0 
+    },
+    { 
+        q: "Utilizând metoda backtracking se generează permutările cuvântului info. Dacă primele trei soluții generate sunt: fino, fion, fnio care este cea de-a cincea soluție?", 
+        a: ["fnoi", "foni", "ifon", "foin"], 
+        c: 3 
+    },
+    { 
+        q: "Utilizând metoda backtracking se generează în ordine lexicografică toate anagramele cuvântului caiet (cuvinte formate din aceleași litere, eventual în altă ordine). Care este a șasea soluție?", 
+        a: ["actie", "catei", "actei", "catie"], 
+        c: 0 
+    },
+    { 
+        q: "Directorul școlii trebuie să programeze cele 3 probe de simulare a examenului de bacalaureat pe parcursul a 5 zile de școleală. În câte moduri poate realiza această programare, știind că nu este permisă decât programarea unei singure probe într-o zi.", 
+        a: ["15", "10", "27", "60"], 
+        c: 3 
+    },
+    { 
+        q: "Utilizând metoda backtracking se generează, în ordine crescătoare, toate numerele naturale pare cu trei cifre, cu proprietatea că nu există două cifre egale alăturate și suma cifrelor este 10. Primele cinci numere generate sunt, în această ordine: 136, 154, 172, 190, 208. Al șaselea număr generat este:", 
+        a: ["217", "226", "262", "280"], 
+        c: 2 
+    }
+];
+
+const quizContainer = document.getElementById('quiz');
+
+questions.forEach((item, index) => {
+    let html = `
+    <div class="question-card">
+        <div class="question-header">
+            <span class="q-number">${index + 1}</span>
+            <span>Problema ${index + 1}</span>
+        </div>
+        <div class="question-text">${item.q}</div>
+        <div class="options-grid">`;
+    
+    item.a.forEach((opt, i) => {
+        const letter = String.fromCharCode(97 + i);
+        html += `
+        <div class="option-item">
+            <input type="radio" id="q${index}_opt${i}" name="q${index}" value="${i}">
+            <label for="q${index}_opt${i}">${letter}. ${opt}</label>
+        </div>`;
+    });
+    
+    html += `</div>
+        <button class="check-btn" onclick="checkAnswer(${index})">Verifică Răspunsul</button>
+        <div id="feedback${index}" class="feedback"></div>
+    </div>`;
+    
+    quizContainer.innerHTML += html;
+});
+
+function checkAnswer(index) {
+    const selected = document.querySelector(`input[name="q${index}"]:checked`);
+    const feedback = document.getElementById(`feedback${index}`);
+    
+    if (!selected) {
+        feedback.innerHTML = "🤔 Alege o variantă înainte!";
+        feedback.className = "feedback wrong";
+        return;
+    }
+
+    if (parseInt(selected.value) === questions[index].c) {
+        feedback.innerHTML = "✨ Excelent! Ai răspuns corect.";
+        feedback.className = "feedback correct";
+    } else {
+        feedback.innerHTML = "❌ Mai încearcă, ești aproape!";
+        feedback.className = "feedback wrong";
+    }
+}
+</script>
+
+</body>
+</html>
